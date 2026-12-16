@@ -1,0 +1,26 @@
+# 裁定记录（takeover-review 模板⑧ · Session 42）
+
+> 裁定依据：用户于 2026-12-17 批准《dsh-websearch 宿主 0.3.x 线适配接管计划（Session 42 · 适配型接管）》（ExitPlanMode 批准，本会话）。此前 AskUserQuestion 两项未获答复，按计划所列推荐默认值裁定，批准动作即裁定生效。
+
+| 裁定项 | 选项 | 结论 | 依据 |
+| --- | --- | --- | --- |
+| 目标宿主 | A 适配 0.3.x 全线 / B 锁旧线 / C 豁免过渡 | **A**：peer 追加 `0.3.0-rc.1 \|\| 0.3.0-rc.3 \|\| >=0.3.0 <0.4.0`（保留旧线），新增 `engines.dsh: ">=0.1.5-rc.1 <0.4.0"` 同域独裁；rc.2 不单独钉（rc.3 覆盖演练） | host-upgrade §2 双声明 + 用户指令「优先处理插件随官方版本迭代升级」 |
+| 版本号 | v0.3.0 minor / v0.2.4 patch | **v0.3.0（minor）**；若整改收口证实零源码适配则降 v0.2.4——定版随发布提交落档 | host-upgrade §8 + 仓 ADR-0020 阶梯 |
+| G5（CI test 先于 build） | 本批修 / 挂账 | **挂账**：发布链最小变更原则（本批为适配批）；回看节点 = 下一治理批（重排 typecheck→build→test） | 本记录 |
+| G6（默认分支 master） | 改名 main / 维持 | **维持 master**（仓内 workflow 自洽触发 master；399 处引用；改名零收益大风险面） | 本记录 |
+| 生产面 D3（~/.dsh desktop profile 重装） | 届时确认 | **门控保留**：执行前须再次向用户复述指令留痕（仓宪法高危命令门控） | 仓 AGENTS.md |
+| 清单外·测试日志污染（附二） | 本批修 / 挂账 | **本批修**（vitest 环境 DSH_HOME 隔离，一行 setup） | 本记录 |
+
+## 只读纪律解除白名单
+
+1. `package.json`：peerDependencies 六包追加 0.3 线、engines 增 `dsh` 键、devDependencies 对齐 0.3.0-rc.1 线（含 react 19 系）、dependencies 的 typert-protocol 升钉、`pnpm-lock.yaml` 同笔刷新。
+2. `tests/peer-range.spec.ts`（契约红→绿）及受断代影响的测试件。
+3. `src/`：断代修复实锚面（typecheck/沙箱暴露才动）+ 测试日志卫生（vitest setup）。
+4. 文案联动：`README.md` / `README.en.md` / `docs/plugin-page.zh.md` / `docs/plugin-page.en.md` 兼容句与安装节、`docs/STATUS.md` 上游现势行。
+5. 治理产物：`docs/takeover/2026-12-17/*`、`docs/upgrade/2026-12-17-breakage.md`、`docs/decisions/adr-0028*`、`docs/plans/*s42*`、session 记录、`CHANGELOG.md` 补记行（裁定结果与整改事实）。
+6. 发布提交（版本号 bump + UA + CHANGELOG 同笔）**待用户终审后**另行执行。
+
+伴生改动超出白名单时：小伴生在白名单追加一行（注明因果）；结构性新变化回重新裁定。
+
+- 日期：2026-12-17
+- 审核会话标识：ZCode sess_98420258-1350-45cb-8dae-273d3a228e6c（规划/执行主上下文；交叉验证独立 subagent 在档）
