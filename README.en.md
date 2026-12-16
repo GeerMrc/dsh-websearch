@@ -23,7 +23,7 @@
 > 1. `dsh` **0.1.6-alpha.2**: every tool call crashes with `TOOL_RUNTIME_SCHEDULER.prepare` — avoid that version (use 0.1.5-rc.x / 0.1.6-alpha.1 / 0.1.7+).
 > 2. `dsh` **0.1.7-alpha.2/rc.1 (half-fixed in rc.2)**: with tsx source launches the host logs `Plugin metadata … TypeError: Cannot assign to read only property 'stack'` at startup — npm-installed / built-output users are unaffected; source-launch users can use the [fork fix branch](https://github.com/GeerMrc/deepseek-harness/tree/fix/readonly-stack-rc2).
 
-Prereqs: host `dsh` >= 0.1.5-rc.1 (peer range `>=0.1.5-rc.1 <0.1.8 || 0.1.6-alpha.1 || 0.1.6-alpha.2 || 0.1.7-alpha.1 || 0.1.7-alpha.2 || 0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1 || 0.2.0-rc.2 || 0.2.2-rc.5 || >=0.2.0 <0.3.0` (S32/S33/S38/S41 full span — each rehearsed pre-release pinned explicitly, except that 0.2.2-rc.5 has so far only been exercised for install and the takeover switch, its search and fetch leg still to do; the range is guarded under both semver semantics by `tests/peer-range.spec.ts`; the 0.1.8 stable line stays excluded. The host compatibility gate admits 0.2.x pre-releases through `includePrerelease`, so an explicit pin records "rehearsed" rather than gating admission — see ADR-0027)), node >= 22.19.
+Prereqs: host `dsh` >= 0.1.5-rc.1 (peer range `>=0.1.5-rc.1 <0.1.8 || 0.1.6-alpha.1 || 0.1.6-alpha.2 || 0.1.7-alpha.1 || 0.1.7-alpha.2 || 0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1 || 0.2.0-rc.2 || 0.2.2-rc.5 || >=0.2.0 <0.3.0 || 0.3.0-rc.1 || 0.3.0-rc.3 || >=0.3.0 <0.4.0`, plus an equal-valued `engines.dsh` that decides host admission alone (S32/S33/S38/S41/S42 full span — each rehearsed pre-release pinned explicitly; the range is guarded under both semver semantics by `tests/peer-range.spec.ts`; the 0.1.8 stable line stays excluded. The host compatibility gate admits in-window pre-releases through `includePrerelease`, so an explicit pin records "rehearsed" rather than gating admission — see ADR-0027/0028)), node >= 22.19.
 
 ```sh
 # 1. Pack (repo root)
@@ -45,7 +45,7 @@ dsh --profile web --dump-config
 
 ## Install, upgrade, and notes
 
-**Install** (peer range as above — covers the 0.1.5-rc line, the 0.1.6/0.1.7 pre-release and stable lines, the 0.2.0-rc line, 0.2.2-rc.5, and 0.2.x stables; 0.1.8 and 0.3.x excluded). **From v0.2.3 installing by npm package name is the fully supported form** — the root fix aligns the three client-identity legs (package manifest name == bundled patch insert-row name == client bundle registration id; PC6 final):
+**Install** (peer range as above — covers the 0.1.5-rc line, the 0.1.6/0.1.7 pre-release and stable lines, the 0.2.0-rc line, 0.2.2-rc.5, the 0.2.x stables, the 0.3.0-rc line, and the 0.3.x stables; 0.1.8 and 0.4.x excluded). **From v0.2.3 installing by npm package name is the fully supported form** — the root fix aligns the three client-identity legs (package manifest name == bundled patch insert-row name == client bundle registration id; PC6 final):
 
 ```sh
 # Option 1 (recommended): install by npm package name (from v0.2.3)

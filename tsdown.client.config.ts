@@ -39,7 +39,11 @@ export default defineConfig({
     'react/jsx-runtime',
     'react-dom',
     'react-dom/client',
-    '@deepseek-ai/dsh-client-ui-primitives',
+    // The /client subpath since 0.3.0 (the package root became an empty Host
+    // entry); the loader normalizes it back onto the same module-table row
+    // (stripClientSuffix). Matching the subpath keeps rolldown from reading
+    // the ModuleLoader envelope for named exports (build-time MISSING_EXPORT).
+    '@deepseek-ai/dsh-client-ui-primitives/client',
   ],
   outputOptions: {
     // Serving channel is single-file: `/plugins/<id>/` carries exactly client.js.

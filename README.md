@@ -23,7 +23,7 @@
 > 1. `dsh` **0.1.6-alpha.2**：任意工具调用崩溃 `TOOL_RUNTIME_SCHEDULER.prepare`——避开该版本（用 0.1.5-rc.x / 0.1.6-alpha.1 / 0.1.7+）。
 > 2. `dsh` **0.1.7-alpha.2/rc.1（rc.2 半修）**：tsx 源码启动下宿主启动期报 `Plugin metadata … TypeError: Cannot assign to read only property 'stack'`——npm 安装/构建产物用户不受影响；源码启动用户可用 [fork 修复分支](https://github.com/GeerMrc/deepseek-harness/tree/fix/readonly-stack-rc2)。
 
-前置：宿主 `dsh` ≥ 0.1.5-rc.1（peer 域 `>=0.1.5-rc.1 <0.1.8 || 0.1.6-alpha.1 || 0.1.6-alpha.2 || 0.1.7-alpha.1 || 0.1.7-alpha.2 || 0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1 || 0.2.0-rc.2 || 0.2.2-rc.5 || >=0.2.0 <0.3.0`（S32/S33/S38/S41 全跨度——显式钉的是已演练的预发布版，范围由 `tests/peer-range.spec.ts` 按两种 semver 语义守护；0.1.8 稳定线未演练仍排除。其中 0.2.2-rc.5 只做完了装入与接管开关的实测，搜索与抓取的功能腿待做。宿主兼容门按 `includePrerelease` 放行 0.2.x 预发布，显式钉是「已演练」的记录而非过门条件，见 ADR-0027））、node ≥ 22.19。
+前置：宿主 `dsh` ≥ 0.1.5-rc.1（peer 域 `>=0.1.5-rc.1 <0.1.8 || 0.1.6-alpha.1 || 0.1.6-alpha.2 || 0.1.7-alpha.1 || 0.1.7-alpha.2 || 0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1 || 0.2.0-rc.2 || 0.2.2-rc.5 || >=0.2.0 <0.3.0 || 0.3.0-rc.1 || 0.3.0-rc.3 || >=0.3.0 <0.4.0`，另声明同值 `engines.dsh` 独裁宿主准入（S32/S33/S38/S41/S42 全跨度——显式钉的是已演练的预发布版，范围由 `tests/peer-range.spec.ts` 按两种 semver 语义守护；0.1.8 稳定线未演练仍排除。宿主兼容门按 `includePrerelease` 放行区间内未演练预发布，显式钉是「已演练」的记录而非过门条件，见 ADR-0027/0028））、node ≥ 22.19。
 
 ```sh
 # 1. 打包（仓库根）
@@ -44,7 +44,7 @@ dsh --profile web --dump-config
 
 ## 安装、升级与注意事项
 
-**安装**（宿主 peer 域见上——覆盖 0.1.5-rc 线、0.1.6 与 0.1.7 预发布线及未来 0.1.6/0.1.7 稳定版、0.2.0-rc 线、0.2.2-rc.5 与 0.2.x 稳定版；0.1.8 与 0.3.x 不在域内）。**v0.2.3 起 npm 包名直装为全功能支持形态**——根修了客户端身份三腿对齐（包清单 name == 随包补丁 insert name == client bundle 注册 id，PC6 终版）：
+**安装**（宿主 peer 域见上——覆盖 0.1.5-rc 线、0.1.6 与 0.1.7 预发布线及未来 0.1.6/0.1.7 稳定版、0.2.0-rc 线、0.2.2-rc.5 与 0.2.x 稳定版、0.3.0-rc 线与 0.3.x 稳定版；0.1.8 与 0.4.x 不在域内）。**v0.2.3 起 npm 包名直装为全功能支持形态**——根修了客户端身份三腿对齐（包清单 name == 随包补丁 insert name == client bundle 注册 id，PC6 终版）：
 
 ```sh
 # 方式一（推荐）：npm 包名直装（v0.2.3 起）
@@ -167,7 +167,7 @@ dsh-websearch:
 
 ## FAQ / 已知行为
 
-- **官方桌面端（Electron app）能用本插件吗**：能。桌面端与 web 端共用 `~/.dsh`（key/会话/工作区直接共享），插件按 profile 隔离需各自安装：桌面端用 app 内置命令装 `'/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh' plugin --profile desktop add @maricgeer/dsh-websearch`（装完重启 app）。**app 自动更新后插件可能失效/拒装——这是预期行为**（更新会替换捆绑运行时：宿主兼容门按 `includePrerelease` 放行 0.2.x 预发布，插件不会被拒装，但上游改了接口时插件可能失效）：自查 `'<同上 launcher>' plugin --profile desktop add @maricgeer/dsh-websearch` 重装即可；仍失败说明需要等插件适配新版（见 [known-upstream-issues](docs/known-upstream-issues.md) 与 [desktop-adoption](docs/desktop-adoption.md)）。
+- **官方桌面端（Electron app）能用本插件吗**：能。桌面端与 web 端共用 `~/.dsh`（key/会话/工作区直接共享），插件按 profile 隔离需各自安装：桌面端用 app 内置命令装 `'/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh' plugin --profile desktop add @maricgeer/dsh-websearch`（装完重启 app）。**app 自动更新后插件可能失效/拒装——这是预期行为**（更新会替换捆绑运行时：域外新线（现 0.4.x）会拒装；域内未演练预发布经 `includePrerelease` 放行但上游改了接口时插件可能失效——0.3.0-rc.1 上即发生过一次，v0.2.3 及更早在 0.3.x 宿主激活断裂，升级本插件到 0.3.x 适配版即恢复）：自查 `'<同上 launcher>' plugin --profile desktop add @maricgeer/dsh-websearch` 重装即可；仍失败说明需要等插件适配新版（见 [known-upstream-issues](docs/known-upstream-issues.md) 与 [desktop-adoption](docs/desktop-adoption.md)）。
 - **官方 web_fetch 在代理环境报错**：宿主 SSRF 硬防护 × TUN fake-ip 所致（非本插件 bug）。开 `fetchTakeover` 走云端 extract 链即绕开。
 - **Perplexity 哪去了**：已移除（ADR-0017——无免费额度可申请，不满足准入标准）。存量 settings.yaml 的 `perplexity:` 残节无害（schema 透传），可手动清理。
 - **AnySearch 垂直面 tag/params 未实现**：待 key 探针（S22 登记）。

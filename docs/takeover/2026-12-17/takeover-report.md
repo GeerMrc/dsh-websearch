@@ -42,7 +42,7 @@
 | TS 构建链 | 仓有完整 typecheck/build 链（0.2.2-rc.5 面全绿史）；0.3.0-rc.1 面待 C 阶段实锚 |
 | TODO/FIXME | 初筛 debt 组零命中静默合法 |
 | README/docs 对账 | 初筛 docs 组两条 review：locale 文案对账（契约测试对齐在案）+ 描述截断（半机械）→ 人工核已核实；**README 兼容声明「0.3.x 不在域内」将随 C4 改写为在域内** |
-| 空 catch ×5 | `src/client/dns-trace-store.ts:48`、`src/client/fetch-row.tsx:80`、`src/client/websearch-row.tsx:96`、`src/dns/intercept.ts:141`、`src/preset-authoring.ts:189` —— 仓宪法要求注释说明；C2 阶段逐处复核注释在否（在则降已核实记录） |
+| 空 catch ×5 | `src/client/dns-trace-store.ts:48`、`src/client/fetch-row.tsx:80`、`src/client/websearch-row.tsx:96`、`src/dns/intercept.ts:141`、`src/preset-authoring.ts:189` —— **交叉验证复核：五处块级 + 两处 promise 空回调（src/index.ts:209、src/chain/core.ts:216）共七处全部有理由注释** → 已核实记录（初筛机械计数不辨注释形态） |
 
 ## 差距汇总与处置表（→ 裁定输入）
 
@@ -54,9 +54,9 @@
 | G4 | P2 | pnpm-lock schemastery specifier 漂移（3.19.0 vs `>=3.18.4 <4`） | **修**（C1 `pnpm install` 刷新 lockfile 同笔提交） |
 | G5 | P2 | ci.yml/release.yml test 先于 build（L08 口径；产物断言测试以 skip 设计容忍） | **挂账**（发布链最小变更原则——本批为适配批；回看节点：下一治理批重排 typecheck→build→test） |
 | G6 | P1 | 默认分支 master 非 main（模板视角） | **已核实记录·不修**（仓内 workflow 自洽触发 master + 399 处 master 引用；改名收益为零、风险面大；裁定维持） |
-| G7 | P3 | STATUS 发布面行滞后 4 笔提交 | **修**（C4 随文案联动刷新） |
+| G7 | P3 | STATUS 发布面行滞后（d5d1294 之后 6 笔：5 docs + 1 feat dd0c521——交叉验证勘正初报「4 笔文档提交」计数） | **修**（C4 已刷新，含勘正后计数） |
 | G8 | review | client bundle id 为表达式盖戳（`JSON.stringify(manifest.name)`） | **已核实记录**（v0.2.3 根修设计，三腿等值已由 tests/client-identity.test.ts 守护） |
-| G9 | review | typert-protocol 作运行时 dependencies（非 peer） | **已核实记录**（S29 三项通路技术定谳：防装饰器 marker 双实例 + gateway proxy 约束；升钉延续该决策） |
+| G9 | review | typert-protocol 作运行时 dependencies（非 peer） | **已核实记录**（S29 三项通路技术定谳：strict codec 拒 src-json / gateway traceable proxy 下 #private 穿透抛错 / rolldown 不降级装饰器——正本 docs/sessions/2026-09-16-sessions-28-31-backfill.md:14；升钉 0.3.0-rc.1 延续该决策） |
 
 ## 待用户裁定项（计划批准即裁定，正本 ruling-record.md）
 
