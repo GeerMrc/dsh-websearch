@@ -167,7 +167,7 @@ dsh-websearch:
 
 ## FAQ / 已知行为
 
-- **官方桌面端（Electron app）能用本插件吗**：能。桌面端与 web 端共用 `~/.dsh`（key/会话/工作区直接共享），插件按 profile 隔离需各自安装：桌面端用 app 内置命令装 `'/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh' plugin --profile desktop add @maricgeer/dsh-websearch`（装完重启 app）。**app 自动更新后插件可能失效/拒装——这是预期行为**（更新会替换捆绑运行时：域外新线（现 0.4.x）会拒装；域内未演练预发布经 `includePrerelease` 放行但上游改了接口时插件可能失效——0.3.0-rc.1 上即发生过一次，v0.2.3 及更早在 0.3.x 宿主激活断裂，升级本插件到 0.3.x 适配版即恢复）：自查 `'<同上 launcher>' plugin --profile desktop add @maricgeer/dsh-websearch` 重装即可；仍失败说明需要等插件适配新版（见 [known-upstream-issues](docs/known-upstream-issues.md) 与 [desktop-adoption](docs/desktop-adoption.md)）。
+- **官方桌面端（Electron app）能用本插件吗**：能。桌面端与 web 端共用 `~/.dsh`（key/会话/工作区直接共享），插件按 profile 隔离需各自安装：桌面端用 app 内置命令装 `'/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh' plugin --profile desktop add @maricgeer/dsh-websearch`（装完重启 app）。**app 自动更新后插件可能失效/拒装——这是预期行为**（更新会替换捆绑运行时：域外新线（现 0.4.x）会拒装；域内未演练预发布经 `includePrerelease` 放行但上游改了接口时插件可能失效——0.3.0-rc.1 上即发生过一次，v0.2.3 及更早在 0.3.x 宿主激活断裂，升级本插件到 v0.2.4+ 适配版即恢复）：自查 `'<同上 launcher>' plugin --profile desktop add @maricgeer/dsh-websearch` 重装即可；仍失败说明需要等插件适配新版（见 [known-upstream-issues](docs/known-upstream-issues.md) 与 [desktop-adoption](docs/desktop-adoption.md)）。
 - **官方 web_fetch 在代理环境报错**：宿主 SSRF 硬防护 × TUN fake-ip 所致（非本插件 bug）。开 `fetchTakeover` 走云端 extract 链即绕开。
 - **Perplexity 哪去了**：已移除（ADR-0017——无免费额度可申请，不满足准入标准）。存量 settings.yaml 的 `perplexity:` 残节无害（schema 透传），可手动清理。
 - **AnySearch 垂直面 tag/params 未实现**：待 key 探针（S22 登记）。
