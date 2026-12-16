@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Context } from '@deepseek-ai/cordis'
+import type { JSX } from 'react'
 import { apply, inject } from '../../src/client/index.ts'
 import { en } from '../../src/client/locales.ts'
 import type { DshWsLocaleKey } from '../../src/client/locales.ts'

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WebSearchSettingsSection } from '../../src/client/section.tsx'
 
@@ -218,12 +218,17 @@ describe('WebSearchSettingsSection', () => {
       const onClearKey = vi.fn(async () => ({ ok: true }) as ActionResult)
       render(<WebSearchSettingsSection {...makeProps({ onClearKey })} t={t} />)
       expand('tavily')
-      fireEvent.click(within(screen.getByTestId('dshws-member-tavily')).getByRole('button', { name: `Tavily ${en.clear}` }))
-      // The note appears (await the async action's microtask flush)…
-      await vi.advanceTimersByTimeAsync(0)
+      // React 19's concurrent scheduling keeps the post-microtask state update
+      // pending until an act flush, so the click and every timer advance ride
+      // inside act (the assertions and the 1.5s cadence they pin are unchanged).
+      await act(async () => {
+        fireEvent.click(within(screen.getByTestId('dshws-member-tavily')).getByRole('button', { name: `Tavily ${en.clear}` }))
+      })
       expect(screen.getByTestId('dshws-feedback-tavily').textContent).toBe(en.cleared)
-      // …and leaves on its own after 2.5s — no reload needed.
-      await vi.advanceTimersByTimeAsync(2600)
+      // …and leaves on its own after 1.5s — no reload needed.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2600)
+      })
       expect(screen.queryByTestId('dshws-feedback-tavily')).toBeNull()
     } finally {
       vi.useRealTimers()
@@ -921,10 +926,14 @@ describe('WebSearchSettingsSection', () => {
       const onClear = vi.fn(async () => ({ ok: true }) as ActionResult)
       render(<WebSearchSettingsSection {...makeProps({ onClearKey: onClear })} t={t} />)
       expand('tavily')
-      fireEvent.click(within(screen.getByTestId('dshws-member-tavily')).getByRole('button', { name: `Tavily ${en.clear}` }))
-      await vi.advanceTimersByTimeAsync(0)
+      // Same React 19 act-flush shape as the S14o case above.
+      await act(async () => {
+        fireEvent.click(within(screen.getByTestId('dshws-member-tavily')).getByRole('button', { name: `Tavily ${en.clear}` }))
+      })
       expect(screen.getByTestId('dshws-feedback-tavily').textContent).toBe(en.cleared)
-      await vi.advanceTimersByTimeAsync(1500)
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1500)
+      })
       expect(screen.queryByTestId('dshws-feedback-tavily')).toBeNull()
     } finally {
       vi.useRealTimers()
