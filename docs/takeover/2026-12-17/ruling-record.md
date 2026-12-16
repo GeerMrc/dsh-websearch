@@ -22,5 +22,11 @@
 
 伴生改动超出白名单时：小伴生在白名单追加一行（注明因果）；结构性新变化回重新裁定。
 
+**伴生追加（执行期独立审核 AWC 意见清偿，2026-12-17）**：
+- `tsdown.client.config.ts`：白名单 #3 实锚面伴生——`/client` 导入迁移后 rolldown 对 ModuleLoader 信封静态解析导出报 MISSING_EXPORT，external 匹配子路径（因果链 session-42 记录④/⑥）。
+- `vitest.config.ts`：白名单 #3 测试适配伴生——`lib/client.js` 为浏览器信封，Node 侧测试须 alias 至包发布面 `./src/*` 出口 + setupFiles 挂 DSH_HOME 钉。
+- `docs/session-roadmap.md`：白名单 #5 治理产物伴生——S43 行登记（Session 42 执行面收官）。
+- 提交集勘正：分支共**八笔**（d0fb2e3..86645b9，末笔 plans 索引锚晚于审核首轮取证落笔——本行即冻结口径）。
+
 - 日期：2026-12-17
 - 审核会话标识：ZCode sess_98420258-1350-45cb-8dae-273d3a228e6c（规划/执行主上下文；交叉验证独立 subagent 在档）
