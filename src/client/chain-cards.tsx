@@ -6,7 +6,7 @@
  * @module dsh-websearch/client/chain-cards
  */
 import { useState } from 'react'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ChevronDownIcon, QuestionIcon } from './host-icons.tsx'
 import { memberLabelOf } from './controller.ts'
 import type { ActionResult, SectionSnapshot } from './controller.ts'

@@ -20,7 +20,7 @@ import {
   IconChevronDownOutline14,
   IconGlobeOutline14,
   IconQuestionOutline14,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** The face every icon here serves (the host package's own `IconProps`). */
 interface HostIconFace {
@@ -28,7 +28,7 @@ interface HostIconFace {
   className?: string | undefined
 }
 
-declare module '@deepseek-ai/dsh-client-ui-primitives' {
+declare module '@deepseek-ai/dsh-client-ui-primitives/client' {
   // Legacy 0.1.5/0.1.6 exports: absent from that package's own types since
   // 0.1.7, and absent at runtime on 0.1.7+ hosts (the `??` picks above then
   // resolve to the Regular names). Declared locally so the value imports

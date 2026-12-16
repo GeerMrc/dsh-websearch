@@ -5,7 +5,7 @@
  * @module dsh-websearch/client/dns-card
  */
 import { useState } from 'react'
-import { Button, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ChevronDownIcon, QuestionIcon } from './host-icons.tsx'
 import type { ActionResult, SectionSnapshot } from './controller.ts'
 import type { DshWsLocaleKey } from './locales.ts'
