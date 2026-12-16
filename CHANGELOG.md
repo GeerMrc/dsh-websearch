@@ -1,3 +1,17 @@
+## 2026-12-17 — v0.3.0
+
+宿主 0.3.x 线适配：激活断裂根修 + 准入双声明扩域（见下方详情）。
+
+## 2026-12-17 — 宿主 0.3.x 线适配型接管——激活断裂根修与准入扩域（v0.3.0）
+
+- **根修（四要素）**：**现象**——桌面宿主 2026-12-14 自动升级 0.3.0-rc.1 后插件页转「异常」、插件日志同日断流（v0.2.3 及更早在 0.3.x 宿主上不可用）；**根因**——B1 隔离沙箱 boot 定谳：自带 `@deepseek-ai/dsh-typert-protocol@0.1.7-rc.2` 副本构造 `TypertRemoteService` 时裸访问 `ctx.root`，触发宿主 cordis 4.2 的 inject 守卫（`cannot get property "root" without inject`），整条目不激活；**修复**——依赖升钉 0.3.0-rc.1（新副本已用 `ctx[Context.root]` 合法访问形）+ devDeps 全量对齐 0.3.0-rc.1 线；**预防**——peer-range 契约新增 engines.dsh 独裁面断言，断代面清单落 `docs/upgrade/2026-12-17-breakage.md`（官方 upgrade-guide 索引法，后续升线复用）。
+- **准入双声明（ADR-0028）**：peer 六包追加 `0.3.0-rc.1 || 0.3.0-rc.3 || >=0.3.0 <0.4.0`（rc 钉=演练记录：rc.1=D1 已装宿主沙箱、rc.3=D2 目标线 CLI 通道；rc.2 不钉）；新增 `engines.dsh` 与 peer 链**逐字同值**——初版连续区间 `>=0.1.5-rc.1 <0.4.0` 放行 peer 链刻意留洞的 0.1.8 未声明区，契约测试当场抓出后收敛（「双声明是同表达式而非同覆盖面」入册）。
+- **断代适配（0.2.2-rc.5 → 0.3.0-rc.1，15 条命中面清单见 breakage 表）**：ui-primitives 消费切 `/client` 子路径（0.3.0 包根=动态插件行空 Host entry；tsdown client external 同步匹配；浏览器 `stripClientSuffix` 归一，产物单一 require 实证）；React 19 类型面对齐（devDeps `^19.3.1`/`@types ~19.3`，源码零 React-18-only API——grep 实证）；`settings.section` 槽位/dsh-tools/`HarnessError`/models-remote 等七面核为零命中（证据在表）。
+- **测试面适配（行为不变）**：vitest `resolve.alias` 把 `/client` 指到包发布面 `./src/*` 出口（`lib/client.js` 是 ModuleLoader 浏览器信封，Node 直连崩）；React 19 并发调度下两处 fake-timer 用例包 `act`；`JSX` 命名空间迁 `import type { JSX } from 'react'`。
+- **测试卫生根修**：`tests/setup-dsh-home.ts` 把套件 `DSH_HOME` 钉临时目录——`chain-log` 按 `$DSH_HOME ?? ~/.dsh` 解析，此前每轮本地测试把夹具行写进真实 `~/.dsh/logs/dsh-websearch.log`（S42 泄漏兜底腿捕获，mtime 同秒实证；修复后对照零写入）。
+- **验证（全实测）**：全量 **779 通过 | 17 跳（796）** + typecheck 双面 0 错 + lint 0w0e + i18n 184 keys parity + build（index 155.68kB/client 365.03kB）+ pack/check-release --tarballs 全绿；**D1 沙箱**（已装宿主 0.3.0-rc.1，web 组合树）boot 35s **零激活失败**（修复前同规程实录 "1 entry did not activate"）+ DNS 层活体（canary 命中/DoH/五成员预热）；**D2 前瞻**（rc.3 目标线 CLI 通道）同规程全过。
+- **治理**：`docs/takeover/2026-12-17/` 审核产物三件（project-profile/takeover-report/ruling-record）+ 独立 subagent 交叉验证**通过**（勘正两项已回写：STATUS 提交计数 6 笔、G9 引证精确化）；ADR-0028 + session-42 + roadmap/STATUS 收口。挂账：G5 CI test-build 门序（下一治理批）；**生产重装（D3）与 tag 推送待用户终审后执行**。
+
 ## 2026-11-25 — v0.2.3
 
 npm 包名直装全功能根修：客户端身份三腿对齐（见下方 v0.2.3 条目）。
