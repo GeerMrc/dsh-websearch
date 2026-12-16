@@ -71,6 +71,7 @@
 | **40** | 官方桌面端采用批（用户指令 2026-09-30：调研桌面端×三形态验证×插件桌面适配×上游同步规范；plan 047 rev2 经两轮独立计划审核） | plan 047 | T1a/T2/T3/T4/T5/T6/T7 验收矩阵 + 阶段4 PASS-WITH-NOTES（🟡清偿 b52b6db）+ 阶段5 COMPLETE-WITH-NOTES（收尾清单全处置） | 1 天 | ✅ 2026-09-30（session-40 记录；desktop-adoption/SOP/ADR-0023 落盘） |
 | **41** | 接管官方「网页搜索与获取」设置页 + 对称交还、插件页文档分离、OIDC 发布自动化、上游 0.2.2-rc.5 对齐（用户指令 2026-11-23；plan 048 经用户计划批准） | plan 048 | R1-R8（接管 / 交还 / 文档分离 / 发布门 / 上游对齐 / rc.5 实测 / 文档 / 治理） | 1 天 | ✅ 2026-11-24（R1–R8 全绿；v0.2.1 已发布） |
 | **42** | v0.2.1 版本号变更与发布序列（S41 续作：plan 048 的 T17、T18，逐步用户门控） | plan 048 | R9（npm 上 0.2.1 带 provenance；GitHub Release 含双 tarball；tag、package.json、CHANGELOG、USER_AGENT 四处版本一致） | 0.5 天 | ✅ 2026-11-24（T17/T18 随 S41 一并执行完毕，npm 0.2.1 上线） |
+| **43** | 宿主 0.3.x 线适配型接管（用户指令 2026-12-17；Session 42 执行——B1 定谳 typert ctx.root 断裂；准入双声明 ADR-0028；D1/D2 双沙箱零激活失败） | docs/takeover/2026-12-17/ + ADR-0028 + session-42 | 全量门 779\|17(796) + typecheck/lint/i18n/build/pack 全绿 + D1(0.3.0-rc.1)/D2(rc.3) 沙箱 boot 零激活失败 + DNS 层活体；生产重装与发布推送待用户门控 | 1 天 | ✅ 2026-12-17（docs/sessions/2026-12-17-session-42.md；发布面待终审） |
 **M7 二次收官（2026-09-28）**：DNS 韧性层批（S35，ADR-0022 accepted，v0.2.0）+ S35 收官/CI 就绪/归档准备（S36）—— ✅ 2026-09-28（证据：session-35/36 记录 + audit-logs 2026-09-28 系 + 逐工具实测 8/8 + v0.2.0 双名 tarball）
 
 ## 验证与文档（M5 交付就绪）
