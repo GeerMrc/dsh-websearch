@@ -75,8 +75,8 @@
 
 ## PC5. 发布推送顺序（吸收 P8 踩坑）
 
-兄弟仓 P8 实录：同批推送分支+tag 曾不触发 workflow。本仓 runbook 原方案为 `git push --atomic origin master vX.Y.Z`。
-**定档**：主顺序改为**先推 master、确认 CI 绿、再推 tag**（最坏态=master 已推而 tag 未推=无发布、可安全重试 tag；
+兄弟仓 P8 实录：同批推送分支+tag 曾不触发 workflow。本仓 runbook 原方案为 `git push --atomic origin main vX.Y.Z`。
+**定档**：主顺序改为**先推 main、确认 CI 绿、再推 tag**（最坏态=main 已推而 tag 未推=无发布、可安全重试 tag；
 tag 先行的坏态=发布了一个未经 CI 的提交）。atomic 仅在两步均不可行时使用且须人工盯 workflow 触发。
 
 ## PC6. 客户端身份三腿对齐——npm scoped 直装全功能（2026-11-25 终版，v0.2.3；推翻同日早版「宿主不可修」结论）
@@ -132,7 +132,7 @@ insert 行的 `id` **不参与**客户端配对（mm-resilience `id≠name` 在�
 - ❌ 不要在没对齐**全部三腿**（含 client bundle 注册 id）前下「宿主不可修」结论——M1 教训
 - ❌ 改任何一腿身份时，三腿必须随分发形态联动（清单/insert name/client id），insert `id` 保持稳定不变
 
-## PC7. 发布链全流程编排——本地验证→独立审核→用户终审→master 先→tag★→OIDC→三方核验（吸收 runbook §2/§5–§11、mm-resilience P8；2026-11-25 入册）
+## PC7. 发布链全流程编排——本地验证→独立审核→用户终审→main 先→tag★→OIDC→三方核验（吸收 runbook §2/§5–§11、mm-resilience P8；2026-11-25 入册）
 
 **场景**：DSH 独立插件的版本发布是一条多角色链路，任何一环省略都会重演历史事故（v0.2.0 tag 三度重打、
 v0.2.1–0.2.3 五小时三连发灭火）。本条把 [release-runbook.md](release-runbook.md) 的操作正本收编为开发者纪律链。
@@ -142,8 +142,8 @@ v0.2.1–0.2.3 五小时三连发灭火）。本条把 [release-runbook.md](rele
 2. **真机实测**：scratch 双形态矩阵 + 生产桌面端装入四清单（用户实测回执留 session id）
 3. **推送前独立审核**：独立 Agent 审核代码与文档（APPROVE WITH CHANGES 须全处置），执行与审核不同上下文
 4. **用户版本终审**：版本号变更时点=用户终审通过并明确确认（确认原文入 session 记录）；一个批次只变一次
-5. **master 先推**：确认 CI 全绿后才碰 tag（PC5；坏态=发布未经 CI 的提交）
-6. **tag 单独确认（★）**：附注 tag 指向 master 上的提交，推送前向用户单独确认
+5. **main 先推**：确认 CI 全绿后才碰 tag（PC5；坏态=发布未经 CI 的提交）
+6. **tag 单独确认（★）**：附注 tag 指向 main 上的提交，推送前向用户单独确认
 7. **OIDC 自动发布**：tag push 触发流水线全量门+一致性门+tarball 门→npm publish --provenance
 8. **发布后三方核验**：npm version+attestations、GitHub Release 双 tarball 非草稿、远端 tag==本地 tag；
    npm 有 **Validating 传播窗**（数分钟），轮询勿慌
@@ -153,7 +153,7 @@ v0.2.1–0.2.3 五小时三连发灭火）。本条把 [release-runbook.md](rele
 **禁忌**：
 - ❌ 不要为省事跳独立审核或真机实测直推（v0.2.2 错向守卫正是缺了「在产反例」交叉验证的产物）
 - ❌ 不要在用户终审前碰版本号/CHANGELOG 发布态（v0.3.0 双版本方案被撤销的教训，见 PC8-E3）
-- ❌ 不要同批推 master+tag 后不看 CI 就等发布（workflow 可能未触发，v0.2.0 实录）
+- ❌ 不要同批推 main+tag 后不看 CI 就等发布（workflow 可能未触发，v0.2.0 实录）
 
 ## PC8. 版本号演进纪律——semver 阶梯与 tag 不可变（吸收 ADR-0020、runbook I2–I4；2026-11-25 入册）
 
@@ -164,7 +164,7 @@ v0.3.0 双版本方案当日撤销；v0.2.0 tag 三度重打）。0.1.x 时代�
 - **阶梯**：补丁位细迭代（v0.0.1→v0.0.2→…→v0.1.0→v0.1.1…）；minor 仅限特大架构扩展（ADR-0020）；**不跳号、
   不双版本并行、不同号两义**。澄清事实：本仓正式线 0.1.0→0.2.3 全连续无跳号、无 pre-release tag；混乱集中在
   定档前内部号段与 tag 操作，非发布号本身
-- **tag 纪律**：推送后不移动、不 `tag -f`、不删除重推（I4）；tag 必须指向 master 上的提交且=流水线构建的那个
+- **tag 纪律**：推送后不移动、不 `tag -f`、不删除重推（I4）；tag 必须指向 main 上的提交且=流水线构建的那个
   提交（I2，check-release 机器断言；物证面细则见 PC11）；稳定三元组（`v\d+\.\d+\.\d+`），rc/alpha 一律拒——
   **插件不用 pre-release 发布**
 - **一处变更三处同步**：版本号=一个提交改 package.json/USER_AGENT/CHANGELOG 首个日期标题，机器门兜底
@@ -241,11 +241,11 @@ ADR-0010）——但本条为 DSH 通用规范，后续任何注入需求（如�
 **场景**：GitHub 侧的版本物证管理——tag/Release/分支三件套与 npm 版本的一致性是发布可信度的外显。
 
 **规则**：
-- **tag 不变量**：I2 tag=master 上被流水线构建的那个提交（check-release 断言 `tag^{commit}==HEAD` 且 HEAD
-  ∈ master）；I4 推送后不可变——公开 tag 移动=信任破坏，失败只能加补丁号重发
+- **tag 不变量**：I2 tag=main 上被流水线构建的那个提交（check-release 断言 `tag^{commit}==HEAD` 且 HEAD
+  ∈ main）；I4 推送后不可变——公开 tag 移动=信任破坏，失败只能加补丁号重发
 - **草稿 PR 发布预演**：发布序列前开草稿 PR 跑一遍 CI（发布预演含 pack+tarball 门）——打包类缺陷在打 tag
   前暴露（v0.2.0 的 pack.mjs ENOENT 类）
-- **分支生命周期**：feat/<session>-<主题> 单线开发→合 master 即删；不发版批次（纯 docs/门加固）直接 master
+- **分支生命周期**：feat/<session>-<主题> 单线开发→合 main 即删；不发版批次（纯 docs/门加固）直接 main
   就位，下个版本自然带上——**不要为文档提交单独发版**
 - **Release 核对**：非草稿非预发布、双 tarball 资产在位（scoped+裸名）、由流水线机器人建制（人工手建是
   0.1.x 时代遗留，产物不齐的 E6 教训）；发布后核对远端 tag SHA==本地

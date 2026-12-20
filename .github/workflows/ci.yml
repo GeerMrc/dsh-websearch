@@ -1,5 +1,5 @@
 # CI gate: the local close-out wall, replicated on GitHub — on every pull
-# request and every push to master. It ends with the release rehearsal of
+# request and every push to main. It ends with the release rehearsal of
 # ADR-0026: pack both distribution tarballs and check their contents, so a
 # packaging defect surfaces before a tag triggers the real pipeline. Nothing
 # here publishes; that is release.yml's job on a vX.Y.Z tag.
@@ -10,7 +10,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -40,12 +40,12 @@ jobs:
           pnpm run typecheck:client
       - name: Lint
         run: pnpm run lint
+      - name: Build
+        run: pnpm run build
       - name: Unit tests (e2e.real self-skips without keys)
         run: pnpm test
       - name: i18n parity
         run: pnpm run check:i18n
-      - name: Build
-        run: pnpm run build
       - name: "Release rehearsal: pack dual names"
         run: node scripts/pack.mjs
       - name: "Release rehearsal: tarball check"

@@ -219,9 +219,9 @@ function tagProblems(tag, cwd) {
   } else if (tagged.trim() !== capture('git', ['rev-parse', 'HEAD'], cwd)?.trim()) {
     problems.push(`tag ${tag} does not point at HEAD`)
   }
-  const onMaster = ['origin/master', 'master'].some((ref) => capture('git', ['merge-base', '--is-ancestor', 'HEAD', ref], cwd) !== undefined)
-  if (!onMaster) {
-    problems.push('HEAD is not contained by master (or origin/master)')
+  const onMain = ['origin/main', 'main'].some((ref) => capture('git', ['merge-base', '--is-ancestor', 'HEAD', ref], cwd) !== undefined)
+  if (!onMain) {
+    problems.push('HEAD is not contained by main (or origin/main)')
   }
   return problems
 }

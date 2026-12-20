@@ -6,7 +6,7 @@
 #   stored token.
 # The bare-name tarball cannot go to npm (anti-squat rejection); it rides the
 # GitHub Release for profile installs.
-# The full checkout lets the tag check see master. The two check-release
+# The full checkout lets the tag check see main. The two check-release
 # invocations must stay identical to the local calls recorded in
 # docs/release-runbook.md; tests/release-workflow.spec.ts pins them.
 # Registry is pinned twice (setup-node registry-url + --registry) so a
@@ -43,12 +43,12 @@ jobs:
         run: pnpm run typecheck
       - name: Lint
         run: pnpm run lint
+      - name: Build
+        run: pnpm run build
       - name: Unit tests (e2e.real self-skips without keys)
         run: pnpm test
       - name: i18n parity
         run: pnpm run check:i18n
-      - name: Build
-        run: pnpm run build
       # Node 22 bundles npm 10; trusted publishing needs npm >= 11.5.1 and its
       # dist-tag support needs npm >= 11.21, so track the 11.x line.
       - name: Install npm 11
@@ -58,7 +58,7 @@ jobs:
         run: |
           node -e 'const [major, minor] = require("node:child_process").execFileSync("npm", ["--version"], { encoding: "utf8" }).trim().split(".").map(Number)
           process.exit(major > 11 || (major === 11 && minor >= 21) ? 0 : 1)' || { echo "npm >= 11.21.0 required, found $(npm --version)"; exit 1; }
-      - name: Tag consistency (tag, package.json, CHANGELOG, USER_AGENT; tag on master)
+      - name: Tag consistency (tag, package.json, CHANGELOG, USER_AGENT; tag on main)
         run: node scripts/check-release.mjs --tag "$GITHUB_REF_NAME"
       - name: Pack dual names
         run: node scripts/pack.mjs

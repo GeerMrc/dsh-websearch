@@ -68,13 +68,13 @@ describe('release workflow (ADR-0026)', () => {
     expect(release.with.some((options) => options['fetch-depth'] === 0)).toBe(true)
   })
 
-  it('runs the gates in order: typecheck, lint, tests, i18n, build, tag check, pack, tarball check, release, publish', () => {
+  it('runs the gates in order: typecheck, lint, build, tests, i18n, tag check, pack, tarball check, release, publish', () => {
     const gates: readonly [string, RegExp][] = [
       ['typecheck', /pnpm run typecheck$/],
       ['lint', /pnpm run lint$/],
+      ['build', /pnpm run build$/],
       ['tests', /pnpm test$/],
       ['i18n', /pnpm run check:i18n$/],
-      ['build', /pnpm run build$/],
       ['tag consistency', /node scripts\/check-release\.mjs --tag "\$GITHUB_REF_NAME"$/],
       ['pack', /node scripts\/pack\.mjs$/],
       ['tarball check', /node scripts\/check-release\.mjs --tarballs dist-artifacts$/],
@@ -138,9 +138,13 @@ describe('release workflow (ADR-0026)', () => {
 describe('CI workflow', () => {
   const ci = load('ci.yml')
 
-  it('runs on every pull request and on pushes to master', () => {
+  it('runs on every pull request and on pushes to main', () => {
     expect(Object.keys(ci.on)).toEqual(expect.arrayContaining(['pull_request', 'push']))
-    expect(ci.on.push).toEqual({ branches: ['master'] })
+    expect(ci.on.push).toEqual({ branches: ['main'] })
+  })
+
+  it('builds before running the unit tests', () => {
+    expect(first(ci.runs, /pnpm run build$/)).toBeLessThan(first(ci.runs, /pnpm test$/))
   })
 
   it('rehearses the release without publishing: build, pack, tarball check', () => {

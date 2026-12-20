@@ -9,7 +9,7 @@
 | 编号 | 不变量 | 由谁保证 |
 |---|---|---|
 | I1 | tag `vX.Y.Z`、`package.json` 的 `version`、CHANGELOG 首个日期二级标题、`USER_AGENT`、npm 上的版本，五者是同一个版本 | `scripts/check-release.mjs --tag`，本地与流水线各跑一次 |
-| I2 | tag 指向 `master` 上的提交，且就是发布流水线构建的那个提交 | 一致性门的 HEAD 与 master 断言；`fetch-depth: 0` |
+| I2 | tag 指向 `main` 上的提交，且就是发布流水线构建的那个提交 | 一致性门的 HEAD 与 main 断言；`fetch-depth: 0` |
 | I3 | 版本号一个批次只变一次，变更时点是用户代码终审通过并明确确认 | 第 3 节前置核对 P1 |
 | I4 | tag 推送后不再移动；发布失败不改写历史、不强推、不覆盖已发布版本 | 第 7、10 节 |
 | I5 | 发布凭据来自 OIDC trusted publishing，不使用长期 token | `release.yml`；契约测试断言其中没有 `NPM_TOKEN` |
@@ -27,7 +27,7 @@
 |---|---|---|---|
 | P1 | 用户确认在案 | session 记录 | 记有用户确认版本号的原文 |
 | P2 | 工作树干净 | `git status --short` | 无输出 |
-| P3 | 将被公开的未推送提交已出示 | `git fetch origin && git log --oneline origin/master..master` | 清单已给用户看过；其中的 token 值历史已按用户裁决处置 |
+| P3 | 将被公开的未推送提交已出示 | `git fetch origin && git log --oneline origin/main..main` | 清单已给用户看过；其中的 token 值历史已按用户裁决处置 |
 | P4 | 远端没有同名 tag | `git ls-remote --tags origin refs/tags/vX.Y.Z` | 无输出 |
 | P5 | npm 上没有该版本 | `npm view @maricgeer/dsh-websearch@X.Y.Z version --registry https://registry.npmjs.org` | 报 `E404` |
 | P6 | Trusted Publisher 配置有效（仅首次 OIDC 发布需要核期限） | npmjs.com → 包页 → Settings → Trusted Publisher | 配置存在。npm 规定新配置须在创建后 2 天内完成首次成功发布，过期后不能再用也不能编辑，只能删除重建 |
@@ -91,11 +91,11 @@ CI 打的裸名 tarball。
 ```sh
 # 7.1 草稿 PR 预演（plan 048 步骤 2a）：让 ci.yml 在候选提交上跑发布预演
 git push -u origin <feat 分支>                                                 # ★ 公开推送，连同它带上的全部未推送提交
-gh pr create --draft --base master --head <feat 分支> --title "vX.Y.Z" --body "<说明>"
+gh pr create --draft --base main --head <feat 分支> --title "vX.Y.Z" --body "<说明>"
 gh pr checks --watch                                                           # 判据：CI 在 node 22 与 node 24 上都通过
 
 # 7.2 合并与 tag
-git checkout master
+git checkout main
 git merge --ff-only <feat 分支>
 git tag -a vX.Y.Z -m "vX.Y.Z"                 # ★
 node scripts/check-release.mjs --tag vX.Y.Z   # 与流水线同一调用
@@ -104,7 +104,7 @@ node scripts/check-release.mjs --tarballs dist-artifacts
 
 # 7.3 推送（PC5：主干先、tag 后）
 
-git push origin master                          # ★ 先推主干，等 CI（node 22/24）全绿
+git push origin main                          # ★ 先推主干，等 CI（node 22/24）全绿
 git push origin vX.Y.Z                          # ★ 再推 tag 触发 Release
 ```
 

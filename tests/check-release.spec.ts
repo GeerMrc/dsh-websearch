@@ -66,7 +66,7 @@ async function packTarballs(dir: string, decorate: (stage: string, form: 'scoped
 /** Throwaway repositories made by `makeRepo` during the current test; removed in afterEach. */
 const createdRepos: string[] = []
 
-/** A throwaway git repository whose tracked files are the given map, committed on master. */
+/** A throwaway git repository whose tracked files are the given map, committed on main. */
 async function makeRepo(files: Record<string, string | Uint8Array>): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'dshws-release-'))
   createdRepos.push(dir)
@@ -74,7 +74,7 @@ async function makeRepo(files: Record<string, string | Uint8Array>): Promise<str
     await mkdir(join(dir, path, '..'), { recursive: true })
     await writeFile(join(dir, path), content)
   }
-  git(dir, 'init', '-q', '-b', 'master')
+  git(dir, 'init', '-q', '-b', 'main')
   git(dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'add', '.')
   git(dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'init')
   return dir
@@ -194,7 +194,7 @@ describe('main', () => {
     await expect(main([], dir)).rejects.toThrow(/nothing to check/)
   })
 
-  it('passes the tag checks when tag, manifest, changelog and user agent agree and the tag sits on HEAD in master', async () => {
+  it('passes the tag checks when tag, manifest, changelog and user agent agree and the tag sits on HEAD in main', async () => {
     const repo = await makeRepo({
       'package.json': manifest(VERSION),
       'CHANGELOG.md': `# Changelog\n\n## 2026-11-25 — v${VERSION}\n`,
@@ -235,21 +235,21 @@ describe('main', () => {
     expect(problems).toEqual([expect.stringMatching(/tag v0\.2\.1.*package\.json.*0\.2\.0/)])
   })
 
-  it('fails when the tag does not point at HEAD or HEAD is not on master', async () => {
+  it('fails when the tag does not point at HEAD or HEAD is not on main', async () => {
     const repo = await makeRepo({
       'package.json': manifest(VERSION),
       'CHANGELOG.md': `## 2026-11-25 — v${VERSION}\n`,
       'src/providers/shared.ts': userAgent(VERSION),
     })
-    // A second commit on a side branch: master stays behind, and the tag is placed on the older commit.
+    // A second commit on a side branch: main stays behind, and the tag is placed on the older commit.
     git(repo, 'checkout', '-q', '-b', 'release')
     await writeFile(join(repo, 'CHANGELOG.md'), `## 2026-11-26 — v${VERSION}\n`)
     git(repo, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-am', 'bump')
-    git(repo, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'tag', '-a', `v${VERSION}`, '-m', 'release', 'master')
+    git(repo, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'tag', '-a', `v${VERSION}`, '-m', 'release', 'main')
     const problems = await main(['--tag', `v${VERSION}`], repo)
     expect(problems).toEqual(expect.arrayContaining([
       expect.stringMatching(/tag .* does not point at HEAD/),
-      expect.stringMatching(/HEAD is not contained by master/),
+      expect.stringMatching(/HEAD is not contained by main/),
     ]))
   })
 

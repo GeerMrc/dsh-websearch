@@ -43,7 +43,7 @@ DSH 外挂式统一 WebSearch 管理插件（独立项目，零内核侵入）�
 
 ## 分支与提交
 
-- `master` = 可安装发布态；开发在 `feat/<批次>` 分支；独立审核通过才合入 `master`。
+- `main` = 可安装发布态；开发在 `feat/<批次>` 分支；独立审核通过才合入 `main`。
 - 提交信息 `<type>(<scope>): <summary>`；执行期业务任务每任务一提交（红→绿→commit），禁跨任务攒批提交。
 - 非平凡变更必须同批次带 Agent Note（`docs/notes/`）或 ADR（`docs/decisions/`，immutable，修订走 superseded）。
 
