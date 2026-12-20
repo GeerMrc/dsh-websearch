@@ -23,14 +23,14 @@
 > 1. `dsh` **0.1.6-alpha.2**: every tool call crashes with `TOOL_RUNTIME_SCHEDULER.prepare` — avoid that version (use 0.1.5-rc.x / 0.1.6-alpha.1 / 0.1.7+).
 > 2. `dsh` **0.1.7-alpha.2/rc.1 (half-fixed in rc.2)**: with tsx source launches the host logs `Plugin metadata … TypeError: Cannot assign to read only property 'stack'` at startup — npm-installed / built-output users are unaffected; source-launch users can use the [fork fix branch](https://github.com/GeerMrc/deepseek-harness/tree/fix/readonly-stack-rc2).
 
-Prereqs: host `dsh` >= 0.1.5-rc.1 (peer range `>=0.1.5-rc.1 <0.1.8 || 0.1.6-alpha.1 || 0.1.6-alpha.2 || 0.1.7-alpha.1 || 0.1.7-alpha.2 || 0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1 || 0.2.0-rc.2 || 0.2.2-rc.5 || >=0.2.0 <0.3.0 || 0.3.0-rc.1 || 0.3.0-rc.3 || >=0.3.0 <0.4.0`, plus an equal-valued `engines.dsh` that decides host admission alone (S32/S33/S38/S41/S42 full span — each rehearsed pre-release pinned explicitly; the range is guarded under both semver semantics by `tests/peer-range.spec.ts`; the 0.1.8 stable line stays excluded. The host compatibility gate admits in-window pre-releases through `includePrerelease`, so an explicit pin records "rehearsed" rather than gating admission — see ADR-0027/0028)), node >= 22.19.
+Prereqs: host `dsh` >= 0.1.5-rc.1 (peer range covers 0.1.5-rc.1 up to but excluding 0.1.8, the full 0.2.x and 0.3.x stable windows, plus the explicitly pinned rehearsed pre-releases 0.1.6-alpha.1/2, 0.1.7-alpha.1/2, 0.1.7-rc.1/2, 0.2.0-rc.1/2, 0.2.2-rc.5, 0.3.0-rc.1/3; the 0.1.8 stable line stays excluded and 0.4.x is out — the verbatim source of truth is peerDependencies in package.json, plus an equal-valued `engines.dsh` that decides host admission alone (S32/S33/S38/S41/S42 full span — each rehearsed pre-release pinned explicitly; the range is guarded under both semver semantics by `tests/peer-range.spec.ts`. The host compatibility gate admits in-window pre-releases through `includePrerelease`, so an explicit pin records "rehearsed" rather than gating admission — see ADR-0027/0028)), node >= 22.19.
 
 ```sh
 # 1. Pack (repo root)
-pnpm install && pnpm run build && node scripts/pack.mjs   # dual tarballs: scoped (npm name, directly installable) + bare dsh-websearch-<ver>.tgz (alternate); identity legs follow the name (v0.2.3)
+pnpm install && pnpm run build && node scripts/pack.mjs   # dual tarballs: scoped (npm name, directly installable) + bare dsh-websearch-0.2.5.tgz (alternate); identity legs follow the name (v0.2.3)
 
 # 2. Install into the web profile (install-driven takeover, ADR-0013)
-dsh plugin --profile web add /path/to/dsh-websearch-<version>.tgz
+dsh plugin --profile web add /path/to/dsh-websearch-0.2.5.tgz
 
 # 3. Verify composition (no instance / LLM needed)
 dsh --profile web --dump-config
@@ -53,7 +53,7 @@ dsh plugin --profile web add @maricgeer/dsh-websearch
 # Option 2: one-command install from the GitHub Release bare-name tarball (bump the version to upgrade)
 dsh plugin --profile web add 'https://github.com/GeerMrc/dsh-websearch/releases/download/v0.2.3/dsh-websearch-0.2.3.tgz'
 # Option 3: download the bare-name tarball from the releases page, then install locally
-dsh plugin --profile web add <dsh-websearch-tarball>
+dsh plugin --profile web add ~/Downloads/dsh-websearch-0.2.5.tgz
 # Option 4: pack from source (the bare-name tgz lands in dist-artifacts/)
 git clone https://github.com/GeerMrc/dsh-websearch.git && cd dsh-websearch
 pnpm install && pnpm run build && node scripts/pack.mjs
@@ -70,7 +70,7 @@ Installing takes over web_search / web_fetch (bundle-pinned install order, last 
 **Notes**:
 - Key values never reach the client; the settings badge shows integer counts only (refs whitelisted to the five members, blocking cross-credential probing).
 - After a host upgrade swaps the serving worktree, run `pnpm install && pnpm run build` in that worktree first so the profile links (symlink healing) resolve complete `lib/` outputs.
-- From 0.1.6-alpha.1 the loader is non-transactional: a plugin startup failure surfaces as a FAILED fiber + log line (no whole-tree rollback); check `<dshHome>/logs/`.
+- From 0.1.6-alpha.1 the loader is non-transactional: a plugin startup failure surfaces as a FAILED fiber + log line (no whole-tree rollback); check `~/.dsh/logs/`.
 
 ## Migrating from the anysearch plugin (ADR-0013)
 
@@ -78,7 +78,7 @@ Uninstall first, then install — the bundle pin resolves by install order, last
 
 ```sh
 dsh plugin --profile web remove @anysearch/anysearch-dsh
-dsh plugin --profile web add /path/to/dsh-websearch-<version>.tgz
+dsh plugin --profile web add /path/to/dsh-websearch-0.2.5.tgz
 ```
 
 - Id prefixes differ (`anysearch` vs `dshws-*`) — zero conflict; the plugin includes a `dshws-anysearch` member reusing `ANYSEARCH_API_KEY`.
@@ -99,7 +99,7 @@ After install, Web UI "Settings → Web Search":
 - **Member cards** (collapsed by default; whole header clicks to expand): status dot, name, **key-count badge** (expanded only, a 14px circle matching the ? info icon: 0 = gray hollow circle, N = green count circle = the plugin's activation color, over 10 = warn color; hover shows `N of 10`, the count refreshes on expand), unsaved pill, enable switch; expanded = API key input (plaintext typing / •••• mask after save / clear), key-policy cycle chip, endpoint override (blank = default), per-member upstream-aligned parameters (ⓘ tooltips carry full semantics).
 - **Search chain / Web Fetch chain**: two independently orderable chains (ADR-0019), effective on the next search.
 - **Advanced fold**: fallback selector, timeout budget, DeepSeek maxUses, unified language/region (ADR-0015).
-- **Provenance badge** (ADR-0010): session tool rows show `[served-by: <member-id>]`.
+- **Provenance badge** (ADR-0010): session tool rows show `[served-by: dshws-tavily]`.
 - **DNS resilience card** (v0.2.0, ADR-0022): member-card-style header with an on/off Switch; mode (auto/on/off), DoH preset (auto/CN/global/custom nodes), probe method (TCP/TLS), live detection status with evidence, and the Inspect resolution trace — see the section below.
 
 ## Chain semantics (ADR-0002 / ADR-0014)
@@ -140,7 +140,7 @@ dsh-websearch:
   perMemberTimeoutMs: 30000  # per-member timeout budget
   fallbackMember: auto       # auto | member id | dshws-deepseek (paid floor)
   fetchTakeover: true        # web_fetch takeover toggle
-  chainLogFile: true         # chain log at <dshHome>/logs/dsh-websearch.log
+  chainLogFile: true         # chain log at ~/.dsh/logs/dsh-websearch.log
   searchCountry: ''          # unified region ISO 3166-1 alpha-2 (fan-out Exa/Firecrawl, ADR-0015)
   searchLanguage: ''         # unified language ISO 639-1 (fan-out Tavily, ADR-0015)
   searchIncludeDomains: ''   # unified domain allowlist (comma-separated; exclusive with exclude, ADR-0018)

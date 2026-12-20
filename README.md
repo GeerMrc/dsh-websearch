@@ -23,14 +23,14 @@
 > 1. `dsh` **0.1.6-alpha.2**：任意工具调用崩溃 `TOOL_RUNTIME_SCHEDULER.prepare`——避开该版本（用 0.1.5-rc.x / 0.1.6-alpha.1 / 0.1.7+）。
 > 2. `dsh` **0.1.7-alpha.2/rc.1（rc.2 半修）**：tsx 源码启动下宿主启动期报 `Plugin metadata … TypeError: Cannot assign to read only property 'stack'`——npm 安装/构建产物用户不受影响；源码启动用户可用 [fork 修复分支](https://github.com/GeerMrc/deepseek-harness/tree/fix/readonly-stack-rc2)。
 
-前置：宿主 `dsh` ≥ 0.1.5-rc.1（peer 域 `>=0.1.5-rc.1 <0.1.8 || 0.1.6-alpha.1 || 0.1.6-alpha.2 || 0.1.7-alpha.1 || 0.1.7-alpha.2 || 0.1.7-rc.1 || 0.1.7-rc.2 || 0.2.0-rc.1 || 0.2.0-rc.2 || 0.2.2-rc.5 || >=0.2.0 <0.3.0 || 0.3.0-rc.1 || 0.3.0-rc.3 || >=0.3.0 <0.4.0`，另声明同值 `engines.dsh` 独裁宿主准入（S32/S33/S38/S41/S42 全跨度——显式钉的是已演练的预发布版，范围由 `tests/peer-range.spec.ts` 按两种 semver 语义守护；0.1.8 稳定线未演练仍排除。宿主兼容门按 `includePrerelease` 放行区间内未演练预发布，显式钉是「已演练」的记录而非过门条件，见 ADR-0027/0028））、node ≥ 22.19。
+前置：宿主 `dsh` ≥ 0.1.5-rc.1（peer 域覆盖 0.1.5-rc.1 起至 0.1.8 前、0.2.x 与 0.3.x 全稳定窗，并显式钉已演练预发布版 0.1.6-alpha.1/2、0.1.7-alpha.1/2、0.1.7-rc.1/2、0.2.0-rc.1/2、0.2.2-rc.5、0.3.0-rc.1/3；0.1.8 稳定线未演练仍排除、0.4.x 出域——逐字正本=package.json 的 peerDependencies，另声明同值 `engines.dsh` 独裁宿主准入（S32/S33/S38/S41/S42 全跨度——显式钉的是已演练的预发布版，范围由 `tests/peer-range.spec.ts` 按两种 semver 语义守护。宿主兼容门按 `includePrerelease` 放行区间内未演练预发布，显式钉是「已演练」的记录而非过门条件，见 ADR-0027/0028））、node ≥ 22.19。
 
 ```sh
 # 1. 打包（仓库根）
-pnpm install && pnpm run build && node scripts/pack.mjs   # 双名 tarball：scoped（npm 名，可直装）+ 裸名 dsh-websearch-<ver>.tgz（备选）；三腿身份随名联动（v0.2.3）
+pnpm install && pnpm run build && node scripts/pack.mjs   # 双名 tarball：scoped（npm 名，可直装）+ 裸名 dsh-websearch-0.2.5.tgz（备选）；三腿身份随名联动（v0.2.3）
 
 # 2. 安装进 web profile（装即接管，ADR-0013）
-dsh plugin --profile web add /path/to/dsh-websearch-<version>.tgz
+dsh plugin --profile web add /path/to/dsh-websearch-0.2.5.tgz
 
 # 3. 验证组合（无需实例/无 LLM 即可读出选择标量）
 dsh --profile web --dump-config
@@ -52,7 +52,7 @@ dsh plugin --profile web add @maricgeer/dsh-websearch
 # 方式二：GitHub Release 裸名 tarball 一条命令直装（改版本号即升级）
 dsh plugin --profile web add 'https://github.com/GeerMrc/dsh-websearch/releases/download/v0.2.3/dsh-websearch-0.2.3.tgz'
 # 方式三：发布页手动下载裸名 tarball 后本地安装
-dsh plugin --profile web add <dsh-websearch-tarball>
+dsh plugin --profile web add ~/Downloads/dsh-websearch-0.2.5.tgz
 # 方式四：从源码自行打包（dist-artifacts/ 里的裸名 tgz）
 git clone https://github.com/GeerMrc/dsh-websearch.git && cd dsh-websearch
 pnpm install && pnpm run build && node scripts/pack.mjs
@@ -69,7 +69,7 @@ npm 包页：https://www.npmjs.com/package/@maricgeer/dsh-websearch （裸名 `d
 **注意事项**：
 - key 值永不下发客户端；设置页徽标只显示整数计数（refs 白名单限定五成员，防跨凭据探测）。
 - 宿主升级换供版 worktree 后需先在该 worktree `pnpm install && pnpm run build`，profile 链接（symlink healing）才能解析到完整 `lib/`。
-- 0.1.6-alpha.1 起 loader 非事务化：插件启动失败表现为 fiber FAILED + 日志（不再整树回滚），排障看 `<dshHome>/logs/`。
+- 0.1.6-alpha.1 起 loader 非事务化：插件启动失败表现为 fiber FAILED + 日志（不再整树回滚），排障看 `~/.dsh/logs/`。
 
 ## 从 anysearch 插件迁移（ADR-0013）
 
@@ -77,7 +77,7 @@ npm 包页：https://www.npmjs.com/package/@maricgeer/dsh-websearch （裸名 `d
 
 ```sh
 dsh plugin --profile web remove @anysearch/anysearch-dsh   # 或其安装名
-dsh plugin --profile web add /path/to/dsh-websearch-<version>.tgz
+dsh plugin --profile web add /path/to/dsh-websearch-0.2.5.tgz
 ```
 
 - 两插件 id 前缀不同（`anysearch` vs `dshws-*`），零冲突；本插件含 `dshws-anysearch` 成员，key 沿用 `ANYSEARCH_API_KEY`。
@@ -98,7 +98,7 @@ key 一律走宿主 credentials 服务（credential-ref = 环境变量名），*
 - **成员卡**（默认折叠，整卡头部点击展开）：状态绿点、名称、**Key 计数徽标**（仅展开态，14px 圆同「?」图标尺寸：0=灰空心圆，N=绿色数字圆=插件激活色，超 10=警示色；悬停显示 `已配置 N/10`，展开瞬间自动刷新计数）、未保存 pill、启停开关；展开区 = API Key 输入（明文输入/保存后 •••• 遮罩/清除）、Key 策略循环 chip、接口地址覆盖（留空=默认）、逐成员参数（对齐上游官方枚举，ⓘ 悬停有完整语义说明）。
 - **搜索链 / Web Fetch 链**：双链独立排序（ADR-0019），启停即时生效（下一次搜索）。
 - **详细配置折叠区**：兜底搜索选择器、超时预算、DeepSeek maxUses、统一语言/区域（ADR-0015）。
-- **溯源徽标**（ADR-0010）：会话工具行显示 `[served-by: <成员id>]`，模型可据实引用来源。
+- **溯源徽标**（ADR-0010）：会话工具行显示 `[served-by: dshws-tavily]`，模型可据实引用来源。
 - **DNS 韧性卡**（v0.2.0，ADR-0022）：成员卡同构头部（启停 Switch），模式（自动/开启/关闭）、DoH 预设（自动/国内/海外/自定义节点）、探测方式（TCP/TLS）、检测状态与证据、Inspect 最近解析 trace；详见下节。
 
 ## 链语义（ADR-0002 / ADR-0014）
@@ -139,7 +139,7 @@ dsh-websearch:
   perMemberTimeoutMs: 30000  # 每成员超时预算
   fallbackMember: auto       # auto | 成员id | dshws-deepseek（付费兜底）
   fetchTakeover: true        # web_fetch 接管两态开关
-  chainLogFile: true         # 链路日志 <dshHome>/logs/dsh-websearch.log
+  chainLogFile: true         # 链路日志 ~/.dsh/logs/dsh-websearch.log
   searchCountry: ''          # 统一区域 ISO 3166-1 alpha-2（fan-out Exa/Firecrawl，ADR-0015）
   searchLanguage: ''         # 统一语言 ISO 639-1（fan-out Tavily，ADR-0015）
   searchIncludeDomains: ''   # 统一域名白名单（逗号分隔；与 exclude 互斥，ADR-0018）
@@ -167,7 +167,7 @@ dsh-websearch:
 
 ## FAQ / 已知行为
 
-- **官方桌面端（Electron app）能用本插件吗**：能。桌面端与 web 端共用 `~/.dsh`（key/会话/工作区直接共享），插件按 profile 隔离需各自安装：桌面端用 app 内置命令装 `'/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh' plugin --profile desktop add @maricgeer/dsh-websearch`（装完重启 app）。**app 自动更新后插件可能失效/拒装——这是预期行为**（更新会替换捆绑运行时：域外新线（现 0.4.x）会拒装；域内未演练预发布经 `includePrerelease` 放行但上游改了接口时插件可能失效——0.3.0-rc.1 上即发生过一次，v0.2.3 及更早在 0.3.x 宿主激活断裂，升级本插件到 v0.2.4+ 适配版即恢复）：自查 `'<同上 launcher>' plugin --profile desktop add @maricgeer/dsh-websearch` 重装即可；仍失败说明需要等插件适配新版（见 [known-upstream-issues](docs/known-upstream-issues.md) 与 [desktop-adoption](docs/desktop-adoption.md)）。
+- **官方桌面端（Electron app）能用本插件吗**：能。桌面端与 web 端共用 `~/.dsh`（key/会话/工作区直接共享），插件按 profile 隔离需各自安装：桌面端用 app 内置命令装 `'/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh' plugin --profile desktop add @maricgeer/dsh-websearch`（装完重启 app）。**app 自动更新后插件可能失效/拒装——这是预期行为**（更新会替换捆绑运行时：域外新线（现 0.4.x）会拒装；域内未演练预发布经 `includePrerelease` 放行但上游改了接口时插件可能失效——0.3.0-rc.1 上即发生过一次，v0.2.3 及更早在 0.3.x 宿主激活断裂，升级本插件到 v0.2.4+ 适配版即恢复）：自查 `'/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh' plugin --profile desktop add @maricgeer/dsh-websearch` 重装即可；仍失败说明需要等插件适配新版（见 [known-upstream-issues](docs/known-upstream-issues.md) 与 [desktop-adoption](docs/desktop-adoption.md)）。
 - **官方 web_fetch 在代理环境报错**：宿主 SSRF 硬防护 × TUN fake-ip 所致（非本插件 bug）。开 `fetchTakeover` 走云端 extract 链即绕开。
 - **Perplexity 哪去了**：已移除（ADR-0017——无免费额度可申请，不满足准入标准）。存量 settings.yaml 的 `perplexity:` 残节无害（schema 透传），可手动清理。
 - **AnySearch 垂直面 tag/params 未实现**：待 key 探针（S22 登记）。

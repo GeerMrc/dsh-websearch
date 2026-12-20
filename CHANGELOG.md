@@ -1,3 +1,11 @@
+## 2026-12-21 — v0.2.5（治理批）
+
+分支改名 master→main、CI/Release 门序 build 前置、typert-protocol 迁 peerDependencies、lockfile 同步、ADR-0029 supersede 记录（见下方详情）。
+
+- **现象/改动面**：①分支 `master` 改名 `main`（远端默认分支已切换、master 已删）——11 个活面文件同步：CI/Release 两工作流的触发分支/注释/步骤名、`check-release.mjs` containment ref（origin/main、main）与报错文案、`release-workflow.spec`/`check-release.spec` 两套钉、AGENTS.md 分支纪律行、README 中英 CI/发布节、STATUS/patterns/release-runbook 的本仓 master 引用；冻结面（sessions/plans/progress/CHANGELOG 旧条目/dont-do/takeover/decisions/upstream 两文档）不动，`grep -w master` 残留 381 行全在冻结面；②CI 与 Release 两工作流 Build 步骤前置于 Unit tests（门序修正两文件各一处），`release-workflow.spec` 门序钉同步（release 全链表 + CI 新增 build<tests 断言）；③`@deepseek-ai/dsh-typert-protocol` 从 dependencies 迁 peerDependencies（range 与六条宿主缝逐字同值；`src/key-counts.ts`/`src/dns/remote.ts` 运行时值导入维持），`peer-range.spec` PEER_NAMES 增第七缝；④pnpm-lock.yaml 同步（仅该 specifier 节区迁移 3+3 行；S14 既有 schemastery 1-specifier desync 未清、保持原状）；⑤ADR-0029 = ADR-0007 包名决策（裸名 `dsh-websearch`）的 supersede 记录：2026-09-23 裸名被 npm 近似名（typo-squatting）政策拒绝（对既有包 `dsh-web-search`），按 npm 官方建议以 `@maricgeer/dsh-websearch` 发布（正本=CHANGELOG 2026-09-23 条目+提交 57b7f97；技能级教训=dsh-plugin-dev lessons L33）；⑥README 中英占位符字面化——release-preflight 内容门 19 处存量命中退役（15 处命令用法占位改具体字面量：tarball 文件名/dshHome→`~/.dsh`/成员 id→`dshws-tavily`/launcher 全路径；4 处 semver 区间文本改文字概述+package.json 正本指针——扫描器无围栏豁免、字面化是唯一诚实形态；对齐 browser-plus 舰队约定）。
+- **影响**：零用户可感行为变更——纯治理/测试/CI/文档维护批，按版本阶梯定 **patch v0.2.5**（ADR-0020 补丁位口径；fleet 版本规范 §1b 行1+§1a 同口径：零用户可感→patch）。USER_AGENT 随版本三同步门同笔升 0.2.5。
+- **验证（实测）**：改名推送后 CI main 双矩阵绿（run 50649355063：node 22/24 两腿 success）；远端默认分支=main、master ref 已删（ls-remote 复核）；本地门全绿——pnpm test 780 通过|17 跳（0 失败）、typecheck 双面 0 错、check:i18n（184 keys parity/43 files 零 CJK 漂移）、build、pack 双名 tarball、check-release --tag v0.2.5（main containment）+ --tarballs（含 PC6 三腿身份）、dsh-plugin-dev release-preflight 对最终 0.2.5 tarball **exit 0 零命中**、隔离 DSH_HOME 安装冒烟三断言过（插件行在 dump、manifest bundles 含包名且无 skippedBundles、零 `dsh: warning:` boot 告警）。过程红记录：preflight 首跑红（上述 19 处存量占位——v0.2.3 旧 tarball 同样命中，非本批引入）→ 用户裁定 FIX 不豁免 → README 字面化后复跑全绿（README-only 变更未重跑 typecheck/build：两者输入面不含 README）。
+
 ## 2026-12-17 — v0.2.4
 
 宿主 0.3.x 线适配：激活断裂根修 + 准入双声明扩域（见下方详情）。
