@@ -54,18 +54,19 @@ const GATE_ADMITS = ['0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.4', '0.2.3-alpha.2', 
 /** Versions rejected under both semantics. */
 const OUTSIDE = ['0.1.4.0', '0.1.8', '0.4.0', '0.4.5'] as const
 
-/** The six host seams this plugin binds; each declares the same peer range. */
+/** The seven host seams this plugin binds; each declares the same peer range. */
 const PEER_NAMES = [
   '@deepseek-ai/dsh-agent',
   '@deepseek-ai/dsh-credentials',
   '@deepseek-ai/dsh-settings',
   '@deepseek-ai/dsh-system-prompt',
   '@deepseek-ai/dsh-tools',
+  '@deepseek-ai/dsh-typert-protocol',
   '@deepseek-ai/dsh-web',
 ]
 
 describe('peer domain contract (ADR-0027)', () => {
-  it('declares the six host seams with one identical range', () => {
+  it('declares the seven host seams with one identical range', () => {
     expect(peers.map(([name]) => name).sort()).toEqual(PEER_NAMES)
     expect(new Set(peers.map(([, range]) => range)).size).toBe(1)
   })
