@@ -216,3 +216,9 @@
 - **错误**：三家 provider 的 extract 实测断言 `content.toContain('Example Domain')`——IANA 改版 example.com 为多语言通知页后两家用例失败，尽管链路本身（200 + text + markdown）完全正常；Firecrawl 同型用例只断言结构（长度>0）而幸免。
 - **正确**：live-web 断言只钉**结构**（statusCode、body.kind、truncated）+ **体量**（长度阈值）+ **主题词**（对大小写不敏感的 /example/i 一类），不钉页面 copy；页面文案是第三方随时可变的资产。
 - **来源**：Session 41 e2e.real 首次带 key 实跑（用户 2026-11-24 提供窗口）；修复见同日 test(s41-e2e) 提交
+
+### ❌ 瞬态 UI 元素的断言不要用同步 getBy 紧跟 waitFor 的 spy 检查——等 DOM 本身
+
+- **错误**：v0.2.5 发布 workflow 首跑（run 50823327243，2026-12-21）在 `tests/client/section.spec.tsx`「tavily: four selects…」用例红：`getByTestId('dshws-param-tavily-topic-feedback')` 找不到元素。该 feedback 是**自消失瞬态元素**（渲染后定时 auto-dismiss），用例先 `await waitFor(() => expect(onSetMemberOption).toHaveBeenCalledWith(…))`（只等 mock 被调），随后**同步** get feedback——mock 调用与 feedback 的 DOM 提交之间存在微任务竞态：同 commit 前一天 CI 双腿绿、本地 90/90 绿、当天 runner 红，三态分布即竞态实锤。
+- **正确**：瞬态元素的断言一律把条件写进 waitFor 本身（`await waitFor(() => expect(getByTestId('…').textContent).toBe(…))`——等 DOM，不是等上游调用）；同 commit「昨天绿今天红」的发布 CI test 失败，标准处置是 **rerun 失败 job 先行**（本例 rerun 即绿、发布照常完成），rerun 仍红才升级为真缺陷排查——勿在未定位前乱动代码或 tag。
+- **来源**：fleet 2026-12-20 整改批 v0.2.5 发布首跑实录（rerun 50823327243 绿；证据 `dsh-plugin-standards/evidence/fleet-2026-12-20-exec/websearch/P1-publish-verify.md`）
